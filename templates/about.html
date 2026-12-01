@@ -44,7 +44,7 @@
                 <p>Sistem memverifikasi HMAC-SHA512 / GCM terlebih dahulu. Jika valid dan kunci sesuai, pesan atau file dikembalikan ke bentuk asli. Jika ada satu karakter saja yang diubah pada token, sistem akan menolak dan menganggap token rusak / password salah.</p>
 
                 <h3>7. Token Hangus 1x Pakai + Database Permanen - Burn After Reading</h3>
-                <p>Setiap token hanya bisa dibuka <b>1x saja</b>. Begitu berhasil dibuka, sidik jari token (SHA-256) langsung dimasukkan ke database <b>SQLite (vault.db)</b> dan dimusnahkan. Berbeda dengan versi lama yang masih di RAM, sekarang token hangus tetap hangus walau server restart / reload. Jika token yang sama dicoba dibuka lagi, sistem akan menolak dengan pesan "Token ini SUDAH HANGUS".</p>
+                <p>Setiap token hanya bisa dibuka <b>1x saja</b>. Begitu berhasil dibuka, sidik jari token (SHA-256) langsung dimasukkan ke database dan dimusnahkan. Berbeda dengan versi lama yang masih di RAM, sekarang token hangus tetap hangus walau server restart / reload. Jika token yang sama dicoba dibuka lagi, sistem akan menolak dengan pesan "Token ini SUDAH HANGUS".</p>
 
                 <h3>8. Token Kedaluwarsa 24 Jam</h3>
                 <p>Setiap token hanya berlaku <b>24 Jam</b> sejak dibuat. Jika tidak dibuka dalam 24 jam, token otomatis hangus dengan pesan "Token ini SUDAH KEDALUWARSA". Ini seperti fitur disappearing message di WhatsApp / Telegram, agar token lama yang bocor tidak bisa dipakai selamanya.</p>
@@ -61,7 +61,7 @@
                 </p>
 
                 <h3>10. Password Wajib Kuat</h3>
-                <p>Saat enkripsi, password wajib memenuhi syarat: minimal <b>8 karakter</b>, harus ada <b>huruf BESAR (A-Z)</b>, <b>huruf kecil (a-z)</b>, dan <b>angka (0-9)</b>. Contoh password kuat: <b>Rahasia123</b>. Password lemah seperti `123` atau `abc` akan langsung ditolak, karena kunci AES-256 akan sia-sia jika passwordnya mudah ditebak.</p>
+                <p>Saat enkripsi, password wajib memenuhi syarat: minimal <b>8 karakter</b>, harus ada <b>huruf BESAR (A-Z)</b>, <b>huruf kecil (a-z)</b>, dan <b>angka (0-9)</b>. Password lemah seperti `123` atau `abc` akan langsung ditolak, karena kunci AES-256 akan sia-sia jika passwordnya mudah ditebak.</p>
 
                 <h3>11. Keamanan Server & Ketahanan Kuantum</h3>
                 <p>AES-256 merupakan standar enkripsi yang digunakan di perbankan dan instansi pemerintah, dan dinyatakan <b>Quantum-Resistant</b> oleh NIST. Komputer kuantum dengan Algoritma Grover hanya mampu memotong kekuatan kunci menjadi setengah, sehingga AES-256 tetap aman. Sedangkan Algoritma Shor yang mampu membobol RSA / ECC tidak berpengaruh ke sistem ini karena Vault tidak menggunakan RSA sama sekali, melainkan ML-KEM-768. Input file dibatasi maksimal 20 MB untuk mencegah penyalahgunaan server.</p>
