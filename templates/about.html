@@ -29,7 +29,7 @@
                 <p>Sebelum password dikirim, browser dan server melakukan pertukaran kunci menggunakan <b>ML-KEM-768 Hybrid (X25519 + SHA3-512)</b>, sesuai standar <b>NIST FIPS 203</b>. Ini adalah algoritma Post-Quantum resmi yang dirancang untuk tahan terhadap serangan komputer kuantum, termasuk Algoritma Shor yang mampu membobol RSA / ECC. Endpoint <b>/kem-public</b> dan <b>/kem-handshake</b> menangani proses ini.</p>
 
                 <h3>2. Kunci Enkripsi Berlapis</h3>
-                <p>Pasword yang kamu ketik tidak langsung dipakai sebagai kunci. Password diproses terlebih dahulu melalui sistem penurunan kunci yang aman untuk menghasilkan kunci enkripsi yang unik. Tanpa password yang benar, data tidak dapat dibuka. 🔑</p>
+                <p>Pasword yang kamu ketik tidak langsung dipakai sebagai kunci. Password diproses terlebih dahulu melalui sistem penurunan kunci yang aman untuk menghasilkan kunci enkripsi yang unik. Tanpa password yang benar, data tidak dapat dibuka. </p>
                 
                 <h3>3. Argon2id - Pemenang Password Hashing Competition</h3>
                 <p>Kunci enkripsi dibuat menggunakan <b>Argon2id</b> (time=3, memory=64 MB, parallelism=4). Argon2id tidak hanya membuat CPU capek seperti PBKDF2 lama, tapi juga membuat RAM capek, sehingga hacker yang memakai GPU / ASIC untuk brute-force jadi tidak berguna. Ini adalah standar terbaik saat ini untuk mengolah password.</p>
