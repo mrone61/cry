@@ -25,7 +25,8 @@
 
             <form method="POST" enctype="multipart/form-data">
                 <label for="pesan">Masukkan Pesan</label>
-                
+                <textarea name="pesan" id="pesan" placeholder="">{{ pesan or '' }}</textarea>
+
                 <div style="display:flex; align-items:center; gap:10px; margin-top:16px; text-align:left;">
                     <label for="fileInput" style="cursor:pointer; background:#1a1a1a; border:1px solid #262626; padding:8px 14px; border-radius:99px; font-size:13px; color:#fff; font-weight:600; white-space:nowrap;">+</label>
                     <input type="file" id="fileInput" name="file" style="display:none;" onchange="document.getElementById('fileName').textContent = this.files[0] ? this.files[0].name : ''">
