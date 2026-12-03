@@ -25,15 +25,14 @@
 
             <form method="POST" enctype="multipart/form-data">
                 <label for="pesan">Masukkan Pesan</label>
-                <textarea name="pesan" id="pesan" placeholder="Contoh: selamat malam">{{ pesan or '' }}</textarea>
-
+                
                 <div style="display:flex; align-items:center; gap:10px; margin-top:16px; text-align:left;">
                     <label for="fileInput" style="cursor:pointer; background:#1a1a1a; border:1px solid #262626; padding:8px 14px; border-radius:99px; font-size:13px; color:#fff; font-weight:600; white-space:nowrap;">+</label>
                     <input type="file" id="fileInput" name="file" style="display:none;" onchange="document.getElementById('fileName').textContent = this.files[0] ? this.files[0].name : ''">
                     <span id="fileName" style="font-size:12px; color:#9ca3af; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;"></span>
                 </div>
                 
-                <label for="password" style="margin-top:16px;">Password Vault</label>
+                <label for="password" style="margin-top:16px;">Password</label>
                 <input type="password" name="password" id="password" placeholder="masukkan password" required style="width:100%; padding:12px 14px; background:#1a1a1a; border:1px solid #262626; border-radius:12px; color:#fff; font-size:14px; outline:none; box-sizing:border-box;">
                 <p style="font-size:11px; color:#9ca3af; margin:6px 0 0 0; text-align:left;"></p>                
 
