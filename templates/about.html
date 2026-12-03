@@ -21,57 +21,68 @@
 
     <div class="container">
         <div class="card" style="text-align:left;">
-            <h1 style="text-align:left;">Cara Kerja Sistem</h1>
-            <p class="subjudul" style="margin:0; text-align:left;">CryptoSecure Vault menjamin dua aspek utama keamanan: <b>kerahasiaan</b> dan <b>keutuhan data</b>. Dilindungi <b>ML-KEM-768 + Argon2id + AES-256-GCM & SHA-512</b>, sesuai Standar Post-Quantum NIST FIPS 203.</p>
+            <h1 style="text-align:left;">Apa Itu CryptoSecure Vault?</h1>
+            <p class="subjudul" style="margin:0; text-align:left;">
+                CryptoSecure Vault adalah tempat buat kirim pesan rahasia & file penting dengan aman. 
+                Pesan lu dienkripsi di dalam Vault, cuma bisa dibuka sama orang yang tau password-nya, dan langsung hangus setelah dibuka.
+            </p>
 
             <div class="about-list">
-                <h3>1. ML-KEM-768 Hybrid - Pertukaran Kunci Anti-Kuantum</h3>
-                <p>Sebelum password dikirim, browser dan server melakukan pertukaran kunci menggunakan <b>ML-KEM-768 Hybrid (X25519 + SHA3-512)</b>, sesuai standar <b>NIST FIPS 203</b>. Ini adalah algoritma Post-Quantum resmi yang dirancang untuk tahan terhadap serangan komputer kuantum, termasuk Algoritma Shor yang mampu membobol RSA / ECC. Endpoint <b>/kem-public</b> dan <b>/kem-handshake</b> menangani proses ini.</p>
-
-                <h3>2. Kunci Enkripsi Berlapis</h3>
-                <p>Pasword yang kamu ketik tidak langsung dipakai sebagai kunci. Password diproses terlebih dahulu melalui sistem penurunan kunci yang aman untuk menghasilkan kunci enkripsi yang unik. Tanpa password yang benar, data tidak dapat dibuka. </p>
-                
-                <h3>3. Argon2id - Pemenang Password Hashing Competition</h3>
-                <p>Kunci enkripsi dibuat menggunakan <b>Argon2id</b> (time=3, memory=64 MB, parallelism=4). Argon2id tidak hanya membuat CPU capek seperti PBKDF2 lama, tapi juga membuat RAM capek, sehingga hacker yang memakai GPU / ASIC untuk brute-force jadi tidak berguna. Ini adalah standar terbaik saat ini untuk mengolah password.</p>
-
-                <h3>4. Enkripsi Teks - AES-256-GCM (Anti-Kuantum)</h3>
-                <p>Pesan teks dienkripsi menggunakan <b>AES-256-GCM</b>, sesuai Standar Post-Quantum NIST. Menggunakan kunci 256-bit sehingga meskipun diserang komputer kuantum dengan Algoritma Grover, kekuatannya masih setara AES-128 dan tetap mustahil dibobol. Setiap pesan memakai Salt 32 byte + Nonce acak yang baru, jadi pesan yang sama akan menghasilkan token yang selalu berbeda. Format token baru diawali <b>PQv3.</b> yang sudah berisi waktu kedaluwarsa.</p>
-
-                <h3>5. Enkripsi File - AES-256-CTR + HMAC-SHA512 Streaming</h3>
-                <p>Untuk file (Gambar, Audio, Video, PDF, CSV), sistem memakai <b>AES-256-CTR + HMAC-SHA512 mode Streaming</b>. File dibaca per 64 KB, dienkripsi per potong, tidak pernah diload 20 MB sekaligus ke RAM. Saat didekripsi, file langsung <b>di-download</b> dengan nama asli agar browser tidak berat. Maksimal ukuran file 20MB. Format baru diawali <b>FILEv3.</b></p>
-
-                <h3>6. Dekripsi - Verifikasi Sebelum Dibuka</h3>
-                <p>Sistem memverifikasi HMAC-SHA512 / GCM terlebih dahulu. Jika valid dan kunci sesuai, pesan atau file dikembalikan ke bentuk asli. Jika ada satu karakter saja yang diubah pada token, sistem akan menolak dan menganggap token rusak / password salah.</p>
-
-                <h3>7. Token Hangus 1x Pakai + Database Permanen - Burn After Reading</h3>
-                <p>Setiap token hanya bisa dibuka <b>1x saja</b>. Begitu berhasil dibuka, sidik jari token (SHA-256) langsung dimasukkan ke database dan dimusnahkan. Berbeda dengan versi lama yang masih di RAM, sekarang token hangus tetap hangus walau server restart / reload. Jika token yang sama dicoba dibuka lagi, sistem akan menolak dengan pesan "Token ini SUDAH HANGUS".</p>
-
-                <h3>8. Token Kedaluwarsa 24 Jam</h3>
-                <p>Setiap token hanya berlaku <b>24 Jam</b> sejak dibuat. Jika tidak dibuka dalam 24 jam, token otomatis hangus dengan pesan "Token ini SUDAH KEDALUWARSA". Ini seperti fitur disappearing message di WhatsApp / Telegram, agar token lama yang bocor tidak bisa dipakai selamanya.</p>
-
-                <h3>9. Anti Brute Force - Hukuman Bertingkat + Blokir Global</h3>
-                <p>Sistem menghitung percobaan gagal per IP + per Token, dan juga per IP Global. Jika salah password 3x, token langsung terkunci. Hukumannya bertingkat dan makin lama:</p>
-                <p style="margin-top:8px; font-size:13px; line-height:1.8;">
-                - Gagal 3x = Terkunci <b>1 Menit</b><br>
-                - Gagal 6x = Terkunci <b>1 Jam</b><br>
-                - Gagal 9x = Terkunci <b>1 Hari</b><br>
-                - Gagal 12x = Terkunci <b>7 Hari</b><br>
-                - Gagal 15x = Terkunci <b>30 Hari</b><br>
-                - Gagal 20x dalam 1 Jam di token apapun = <b>Blokir Global IP 1 Jam</b> (VPN / ganti token tidak berguna)
+                <h3>🔒 Kenapa Harus Pakai Vault?</h3>
+                <p>
+                    Kalau lu kirim password / foto KTP / data penting lewat WA / IG / Email biasa, data itu bisa dibaca, di-screenshot, dan disebar ulang.
+                    Di Vault, data lu terkunci. Sekalipun link-nya bocor ke orang lain, tanpa password yang benar, isinya tidak bisa dibuka.
                 </p>
 
-                <h3>10. Password Wajib Kuat</h3>
-                <p>Saat enkripsi, password wajib memenuhi syarat: minimal <b>8 karakter</b>, harus ada <b>huruf BESAR (A-Z)</b>, <b>huruf kecil (a-z)</b>, dan <b>angka (0-9)</b>. Password lemah seperti `123` atau `abc` akan langsung ditolak, karena kunci AES-256 akan sia-sia jika passwordnya mudah ditebak.</p>
+                <h3>📝 1. Cara Kirim Pesan Rahasia</h3>
+                <p style="line-height:1.9;">
+                1. Pilih menu <b>Enkripsi Teks</b><br>
+                2. Ketik pesan rahasia lu<br>
+                3. Buat password yang kuat (min. 8 karakter, ada huruf besar, huruf kecil, dan angka)<br>
+                4. Klik <b>Enkripsi</b>, lalu copy Token yang muncul<br>
+                5. Kirim Token itu ke teman lu lewat WA / IG<br>
+                6. Kirim password-nya lewat jalur lain (misal: Token via WA, Password via telepon langsung). Jangan kirim Token + Password di chat yang sama!
+                </p>
 
-                <h3>11. Keamanan Server & Ketahanan Kuantum</h3>
-                <p>AES-256 merupakan standar enkripsi yang digunakan di perbankan dan instansi pemerintah, dan dinyatakan <b>Quantum-Resistant</b> oleh NIST. Komputer kuantum dengan Algoritma Grover hanya mampu memotong kekuatan kunci menjadi setengah, sehingga AES-256 tetap aman. Sedangkan Algoritma Shor yang mampu membobol RSA / ECC tidak berpengaruh ke sistem ini karena Vault tidak menggunakan RSA sama sekali, melainkan ML-KEM-768. Input file dibatasi maksimal 20 MB untuk mencegah penyalahgunaan server.</p>
+                <h3>📁 2. Cara Kirim File Rahasia</h3>
+                <p style="line-height:1.9;">
+                1. Pilih menu <b>Enkripsi File</b><br>
+                2. Pilih file (Foto, PDF, Video, Audio - Maks. 20 MB)<br>
+                3. Buat password yang kuat<br>
+                4. Klik <b>Enkripsi</b>, lalu copy Token-nya<br>
+                5. Kirim Token ke penerima. Password kirim terpisah.
+                </p>
 
-                <h3>12. Token Lama Tidak Berlaku</h3>
-                <p>Sejak upgrade ke standar Anti-Kuantum, token lama (PQv2 / FILEv2, Fernet / AES-128 dan HMAC-SHA256) <b>tidak dapat lagi dibuka</b>. Silakan buat token baru dengan format <b>PQv3.</b> untuk teks dan <b>FILEv3.</b> untuk file.</p>
+                <h3>🔓 3. Cara Buka Pesan / File</h3>
+                <p style="line-height:1.9;">
+                1. Buka link Vault, pilih menu <b>Dekripsi</b><br>
+                2. Paste Token yang lu terima<br>
+                3. Masukkan password yang dikasih pengirim<br>
+                4. Klik <b>Buka</b>. Pesan / File langsung muncul atau ter-download otomatis.
+                </p>
+
+                <h3>⚠️ 3 Aturan Penting Yang Wajib Lu Tau</h3>
+                <p style="line-height:1.9;">
+                <b>1. Token Cuma Bisa Dibuka 1x</b><br>
+                Begitu berhasil dibuka, token langsung hangus dan tidak bisa dibuka lagi. Ini biar nggak ada yang bisa intip ulang. Jadi pastikan penerima udah siap pas mau buka.<br><br>
+
+                <b>2. Token Ada Masa Berlakunya</b><br>
+                Kalau tidak dibuka dalam waktu yang ditentukan (maksimal 1 hari), token otomatis hangus. Buat token baru kalau udah hangus.<br><br>
+
+                <b>3. Kalau Salah Password Berkali-kali, Token Terkunci</b><br>
+                Jangan asal tebak password. Kalau terlalu banyak salah, token akan terkunci sementara demi keamanan. Hubungi pengirim untuk minta token baru.
+                </p>
+
+                <h3>💡 Tips Aman</h3>
+                <p style="line-height:1.9;">
+                - Jangan pernah kirim Token + Password di satu chat yang sama.<br>
+                - Jangan pakai password yang sama dengan password IG / Email lu.<br>
+                - Setelah file berhasil di-download, hapus file-nya dari HP penerima kalau sudah tidak perlu.<br>
+                - Kalau lu merasa Token lu bocor, jangan dibuka. Minta pengirim buat token baru.
+                </p>
 
                 <br>
                 <p>Ada pertanyaan, saran, atau mau lapor bug? Langsung hubungi saya melalui menu Contact.</p>
-                
             </div>
         </div>
         <div class="footer">Powered by MR ONE </div>
