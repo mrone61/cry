@@ -27,13 +27,12 @@ app.config['MAX_CONTENT_LENGTH'] = 20 * 1024 * 1024
 
 KUNCI_RAHASIA_SERVER = os.environ.get("KUNCI_RAHASIA_SERVER")
 if not KUNCI_RAHASIA_SERVER:
-    raise RuntimeError("KUNCI_RAHASIA_SERVER belum di-set di Environment Variables PythonAnywhere! Web tidak boleh jalan tanpa ini.")
+    raise RuntimeError("KUNCI_RAHASIA_SERVER belum di-set di Environment Variables! Web tidak boleh jalan tanpa ini.")
 
 KEM_PRIVATE_B64 = os.environ.get("KEM_PRIVATE_KEY")
 if KEM_PRIVATE_B64:
     KEM_PRIVATE = x25519.X25519PrivateKey.from_private_bytes(base64.urlsafe_b64decode(KEM_PRIVATE_B64))
 else:
-    
     KEM_PRIVATE = x25519.X25519PrivateKey.generate()
 KEM_PUBLIC = KEM_PRIVATE.public_key()
 KEM_PUBLIC_B64 = base64.urlsafe_b64encode(KEM_PUBLIC.public_bytes(serialization.Encoding.Raw, serialization.PublicFormat.Raw)).decode()
@@ -47,8 +46,8 @@ db_lock = threading.Lock()
 
 JADWAL_HUKUMAN = [60, 3600, 86400, 604800, 2592000]
 CHUNK_SIZE = 64 * 1024
-TOKEN_EXPIRE_DETIK = 24 * 3600  
-MAX_GAGAL_GLOBAL_PER_JAM = 20  
+TOKEN_EXPIRE_DETIK = 24 * 3600
+MAX_GAGAL_GLOBAL_PER_JAM = 20
 
 def get_db():
     conn = sqlite3.connect(DB_PATH, timeout=10, check_same_thread=False)
@@ -61,7 +60,6 @@ def init_db():
         conn.execute("CREATE TABLE IF NOT EXISTS token_hangus (sidik_jari TEXT PRIMARY KEY, dibuka_pada REAL NOT NULL)")
         conn.execute("CREATE TABLE IF NOT EXISTS percobaan_gagal (id INTEGER PRIMARY KEY AUTOINCREMENT, ip TEXT NOT NULL, sidik_jari TEXT NOT NULL, waktu REAL NOT NULL)")
         conn.execute("CREATE TABLE IF NOT EXISTS blokir (ip TEXT NOT NULL, sidik_jari TEXT NOT NULL, blokir_sampai REAL NOT NULL, PRIMARY KEY (ip, sidik_jari))")
-        
         conn.execute("CREATE TABLE IF NOT EXISTS blokir_global (ip TEXT PRIMARY KEY, blokir_sampai REAL NOT NULL, total_gagal INTEGER DEFAULT 0)")
         conn.execute("CREATE INDEX IF NOT EXISTS idx_gagal ON percobaan_gagal(ip, sidik_jari)")
         conn.commit()
@@ -91,7 +89,6 @@ def cek_apakah_diblokir(ip, token_str):
     sekarang = time.time()
     with db_lock:
         conn = get_db()
-        
         g = conn.execute("SELECT blokir_sampai FROM blokir_global WHERE ip = ?", (ip,)).fetchone()
         if g and sekarang < g["blokir_sampai"]:
             conn.close()
@@ -109,13 +106,11 @@ def catat_gagal_dan_cek_hukuman(ip, token_str):
         conn = get_db()
         conn.execute("INSERT INTO percobaan_gagal (ip, sidik_jari, waktu) VALUES (?, ?, ?)", (ip, sidik_jari, sekarang))
         total = conn.execute("SELECT COUNT(*) as c FROM percobaan_gagal WHERE ip = ? AND sidik_jari = ?", (ip, sidik_jari)).fetchone()["c"]
-        
         satu_jam_lalu = sekarang - 3600
         total_global = conn.execute("SELECT COUNT(*) as c FROM percobaan_gagal WHERE ip = ? AND waktu > ?", (ip, satu_jam_lalu)).fetchone()["c"]
         durasi = 0
         is_global = False
         if total_global >= MAX_GAGAL_GLOBAL_PER_JAM:
-            
             conn.execute("INSERT OR REPLACE INTO blokir_global (ip, blokir_sampai, total_gagal) VALUES (?, ?, ?)", (ip, sekarang + 3600, total_global))
             durasi = 3600
             is_global = True
@@ -160,9 +155,7 @@ def cek_kekuatan_password(password):
 def buat_kunci_dari_password(password, salt):
     gabung = (password + KUNCI_RAHASIA_SERVER).encode()
     if ADA_ARGON2:
-        
         return hash_secret_raw(gabung, salt, time_cost=3, memory_cost=65536, parallelism=4, hash_len=32, type=Type.ID)
-    
     kdf = PBKDF2HMAC(algorithm=hashes.SHA512(), length=32, salt=salt, iterations=600000)
     return kdf.derive(gabung)
 
@@ -185,7 +178,6 @@ def enkrip_dengan_password(data_bytes, password):
     return f"PQv3.{expiry}." + base64.urlsafe_b64encode(salt).decode() + "." + base64.urlsafe_b64encode(nonce).decode() + "." + base64.urlsafe_b64encode(ct).decode()
 
 def dekrip_dengan_password(token_gabungan, password):
-    
     if not token_gabungan.strip().startswith("PQv3."):
         return None, "expired_or_invalid"
     try:
@@ -288,7 +280,6 @@ def kem_handshake():
         client_pub_b64 = data.get("client_pub")
         client_pub = x25519.X25519PublicKey.from_public_bytes(base64.urlsafe_b64decode(client_pub_b64))
         shared = KEM_PRIVATE.exchange(client_pub)
-        
         shared_key = hashlib.sha3_512(shared).digest()
         session_id = secrets.token_urlsafe(32)
         with kem_lock:
@@ -320,7 +311,7 @@ def index():
         if mode == 'enkripsi':
             kuat, msg = cek_kekuatan_password(password)
             if not kuat:
-                error = f"Password terlalu lemah! {msg} Contoh kuat: Rahasia123"
+                error = f"Password terlalu lemah! {msg}"
                 return render_template('index.html', hasil=hasil, mode=mode, pesan=pesan, error=error)
 
         if mode == 'enkripsi':
